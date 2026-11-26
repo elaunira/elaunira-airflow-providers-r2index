@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from airflow.exceptions import AirflowException
 from airflow.models import BaseOperator
@@ -22,7 +22,25 @@ if TYPE_CHECKING:
 
 @dataclass
 class UploadItem:
-    """Defines a single file to upload."""
+    """Defines a single file to upload.
+
+    String fields listed in ``template_fields`` are rendered with Jinja when
+    the item is passed to ``R2IndexUploadOperator`` (e.g. ``"{{ ds }}"``).
+    """
+
+    template_fields: ClassVar[Sequence[str]] = (
+        "bucket",
+        "category",
+        "destination_filename",
+        "destination_path",
+        "destination_version",
+        "entity",
+        "extra",
+        "name",
+        "source",
+        "subcategory",
+        "tags",
+    )
 
     category: str
     destination_filename: str
@@ -45,7 +63,19 @@ class UploadItem:
 
 @dataclass
 class DownloadItem:
-    """Defines a single file to download."""
+    """Defines a single file to download.
+
+    String fields listed in ``template_fields`` are rendered with Jinja when
+    the item is passed to ``R2IndexDownloadOperator`` (e.g. ``"{{ ds }}"``).
+    """
+
+    template_fields: ClassVar[Sequence[str]] = (
+        "bucket",
+        "destination",
+        "source_filename",
+        "source_path",
+        "source_version",
+    )
 
     destination: str
     source_filename: str
